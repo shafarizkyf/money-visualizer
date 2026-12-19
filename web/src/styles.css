@@ -191,6 +191,14 @@ code { background: var(--hover); padding: 2px 5px; border-radius: 4px; font-size
 .chart-bar .hint { color: var(--muted); }
 
 .section-title { font-size: 18px; margin: 24px 0 12px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: auto; padding: 4px 10px;
+  border-radius: 999px; font-size: 13px; background: var(--surface); color: var(--muted); border-color: var(--border);
+}
+.chip.active { color: var(--text); border-color: var(--accent); }
+.chip-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .card small { color: var(--muted); font-size: 12px; }
 
 .heatmap { display: flex; flex-direction: column; gap: 3px; overflow-x: auto; overflow-y: hidden; }

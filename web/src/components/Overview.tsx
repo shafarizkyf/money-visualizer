@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bar, CartesianGrid, Cell, ComposedChart, Legend, LabelList, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, CartesianGrid, Cell, ComposedChart, Legend, LabelList, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Filters, Transaction } from '../../../shared/types.js';
 import { formatCompact, formatMoney, nextSort, sortRows, tooltipStyle, type TableSort } from '../lib.js';
 import MerchantDetail from './MerchantDetail.js';
@@ -45,6 +45,7 @@ export default function Overview({ transactions, filters, setFilters }: Overview
   const palette = PIE_PALETTES[theme];
   const [selectedMerchant, setSelectedMerchant] = useState<string | null>(null);
   const [monthLegend, setMonthLegend] = useState(false);
+  const [trendCats, setTrendCats] = useState<string[] | null>(null);
   const [monthModal, setMonthModal] = useState<{ month: string; category: string | null } | null>(null);
   const [merchantSort, setMerchantSort] = useState<TableSort<MerchantKey>>({ key: 'total', dir: 'desc' });
 
@@ -69,6 +70,17 @@ export default function Overview({ transactions, filters, setFilters }: Overview
     return [...rows.values()].sort((a, b) => String(a.month).localeCompare(String(b.month)));
   })();
   const seriesCategories = sumBy(idr, (t) => t.category).map((c) => c.key);
+  const activeTrend = trendCats ?? seriesCategories.slice(0, 5);
+  const trendData = stacked.map((row) => {
+    const out: Record<string, number | string> = { month: row.month };
+    for (const cat of activeTrend) out[cat] = Number(row[cat] ?? 0);
+    return out;
+  });
+  const colorOf = (cat: string) => palette[seriesCategories.indexOf(cat) % palette.length];
+
+  function toggleTrend(cat: string) {
+    setTrendCats(activeTrend.includes(cat) ? activeTrend.filter((c) => c !== cat) : [...activeTrend, cat]);
+  }
   const byCategory = sumBy(idr, (t) => t.category);
   const topMerchants = sumBy(idr, (t) => t.merchant).slice(0, 10);
   const sortedMerchants = sortRows(topMerchants, merchantSort, MERCHANT_GETTERS);
@@ -190,6 +202,51 @@ export default function Overview({ transactions, filters, setFilters }: Overview
           onClose={() => setMonthModal(null)}
         />
       )}
+
+      <section className="panel">
+        <h2>Category trend by month (IDR)</h2>
+        <div className="chips">
+          <button type="button" className={`chip${trendCats === null ? ' active' : ''}`} onClick={() => setTrendCats(null)}>
+            Top 5
+          </button>
+          <button type="button" className="chip" onClick={() => setTrendCats(seriesCategories)}>All</button>
+          {seriesCategories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`chip${activeTrend.includes(cat) ? ' active' : ''}`}
+              onClick={() => toggleTrend(cat)}
+            >
+              <span className="chip-dot" style={{ background: colorOf(cat) }} />
+              {cat}
+            </button>
+          ))}
+        </div>
+        <ResponsiveContainer width="100%" height={320}>
+          <LineChart data={trendData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="month" />
+            <YAxis tickFormatter={(v: number) => formatCompact(v)} />
+            <Tooltip
+              formatter={(v, name) => [formatMoney(Number(v), 'IDR'), String(name)]}
+              contentStyle={tooltipStyle}
+              itemStyle={{ color: 'var(--text)' }}
+            />
+            {activeTrend.map((cat) => (
+              <Line
+                key={cat}
+                dataKey={cat}
+                name={cat}
+                stroke={colorOf(cat)}
+                strokeWidth={2}
+                dot={{ r: 3 }}
+                connectNulls
+              />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
+        <p className="hint">Hover a month to compare categories. Tap the chips to add or remove categories.</p>
+      </section>
 
       <TimeAnalysis transactions={idr} />
 
