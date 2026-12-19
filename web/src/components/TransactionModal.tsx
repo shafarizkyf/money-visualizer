@@ -23,7 +23,7 @@ export default function TransactionModal({ title, subtitle, transactions, onClos
         <p className="hint">
           {subtitle} · {rows.length} transactions · {formatMoney(total, 'IDR')} total
         </p>
-        <table>
+        <table className="tx-table">
           <thead>
             <tr><th>Date</th><th>Merchant</th><th>Account</th><th>Category</th><th className="num">Amount</th></tr>
           </thead>
@@ -39,6 +39,21 @@ export default function TransactionModal({ title, subtitle, transactions, onClos
             ))}
           </tbody>
         </table>
+        <ul className="tx-cards">
+          {rows.map((t) => (
+            <li key={t.id} className="tx-card">
+              <div className="tx-top">
+                <span className="tx-merchant">{t.merchant}</span>
+                <span className="tx-amount">{formatMoney(t.amount, t.currency)}</span>
+              </div>
+              <div className="tx-meta">{formatDateTime(t.date)}</div>
+              <div className="tx-bottom">
+                <span className="tag">{t.category}</span>
+                <span className="tx-meta">{t.account}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

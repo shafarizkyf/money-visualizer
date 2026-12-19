@@ -25,7 +25,7 @@ export default function MerchantDetail({ merchant, transactions, onClose }: Merc
         <p className="hint">
           {rows.length} visits · {formatMoney(total, 'IDR')} total (matches the current filters)
         </p>
-        <table>
+        <table className="tx-table">
           <thead>
             <tr><th>Date</th><th>Account</th><th>Category</th><th>Reference</th><th className="num">Amount</th></tr>
           </thead>
@@ -41,6 +41,21 @@ export default function MerchantDetail({ merchant, transactions, onClose }: Merc
             ))}
           </tbody>
         </table>
+        <ul className="tx-cards">
+          {rows.map((t) => (
+            <li key={t.id} className="tx-card">
+              <div className="tx-top">
+                <span className="tx-meta">{formatDateTime(t.date)}</span>
+                <span className="tx-amount">{formatMoney(t.amount, t.currency)}</span>
+              </div>
+              <div className="tx-bottom">
+                <span className="tag">{t.category}</span>
+                <span className="tx-meta">{t.account}</span>
+              </div>
+              <div className="muted">Ref {t.referenceId}</div>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
