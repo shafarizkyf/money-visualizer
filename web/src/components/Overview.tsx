@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bar, CartesianGrid, Cell, ComposedChart, LabelList, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, CartesianGrid, Cell, ComposedChart, Legend, LabelList, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Filters, Transaction } from '../../../shared/types.js';
 import { formatMoney, nextSort, sortRows, tooltipStyle, type TableSort } from '../lib.js';
 import MerchantDetail from './MerchantDetail.js';
@@ -48,6 +48,7 @@ export default function Overview({ transactions, filters, setFilters }: Overview
   const theme = useResolvedTheme();
   const palette = PIE_PALETTES[theme];
   const [selectedMerchant, setSelectedMerchant] = useState<string | null>(null);
+  const [monthLegend, setMonthLegend] = useState(false);
   const [monthModal, setMonthModal] = useState<{ month: string; category: string | null } | null>(null);
   const [merchantSort, setMerchantSort] = useState<TableSort<MerchantKey>>({ key: 'total', dir: 'desc' });
 
@@ -121,7 +122,12 @@ export default function Overview({ transactions, filters, setFilters }: Overview
 
       <div className="charts">
         <section className="panel">
-          <h2>Spending per month (IDR)</h2>
+          <div className="table-head">
+            <h2>Spending per month (IDR)</h2>
+            <button type="button" className="ghost" onClick={() => setMonthLegend((v) => !v)}>
+              {monthLegend ? 'Hide legend' : 'Show legend'}
+            </button>
+          </div>
           <ResponsiveContainer width="100%" height={320}>
             <ComposedChart data={stacked}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -133,6 +139,7 @@ export default function Overview({ transactions, filters, setFilters }: Overview
                 contentStyle={tooltipStyle}
                 itemStyle={{ color: 'var(--text)' }}
               />
+              {monthLegend && <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: 12 }} />}
               {seriesCategories.map((cat, i) => (
                 <Bar
                   key={cat}

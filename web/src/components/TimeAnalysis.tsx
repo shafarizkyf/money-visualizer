@@ -41,6 +41,7 @@ function DailyTrend({ days, transactions }: DailyTrendProps) {
   const total = days.length;
   const [range, setRange] = useState<Range>({ start: 0, end: total - 1 });
   const [day, setDay] = useState<string | null>(null);
+  const [showLegend, setShowLegend] = useState(true);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -76,9 +77,14 @@ function DailyTrend({ days, transactions }: DailyTrendProps) {
     <section className="panel">
       <div className="table-head">
         <h2>Daily spending (IDR) with 7-day average</h2>
-        <button type="button" className="ghost" onClick={resetZoom} disabled={visibleSize === total}>
-          Reset zoom
-        </button>
+        <div className="table-actions">
+          <button type="button" className="ghost" onClick={() => setShowLegend((v) => !v)}>
+            {showLegend ? 'Hide legend' : 'Show legend'}
+          </button>
+          <button type="button" className="ghost" onClick={resetZoom} disabled={visibleSize === total}>
+            Reset zoom
+          </button>
+        </div>
       </div>
       <p className="hint">
         {days[range.start].date} → {days[range.end].date} ({visibleSize} days) · Scroll to zoom · Drag the bar below to pan · Double-click to reset · Click a point to see its transactions
@@ -97,7 +103,7 @@ function DailyTrend({ days, transactions }: DailyTrendProps) {
             />
             <Area dataKey="total" name="Spent" stroke="#58a6ff" fill="#58a6ff" fillOpacity={0.2} />
             <Line dataKey="avg7" name="7-day average" stroke="#fbbf24" dot={false} strokeWidth={2} />
-            <Legend verticalAlign="top" height={32} />
+            {showLegend && <Legend verticalAlign="top" height={32} />}
             <Brush
               dataKey="date"
               height={22}
