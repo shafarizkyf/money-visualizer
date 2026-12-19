@@ -1,0 +1,12 @@
+{
+  "name": "money-visualizer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:server": "tsx watch server/index.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build": "tsc --noEmit && vite build --config web/vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "start": "tsx server/index.ts"
+  }
+}

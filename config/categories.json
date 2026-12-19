@@ -1,0 +1,70 @@
+{
+  "_help": "Rules are checked from top to bottom. The first rule with a keyword found in the recipient name (case-insensitive) wins. Add keywords to a 'match' list, or add a new rule object. Put specific rules above general ones. Any transaction that matches nothing goes to 'fallback'.",
+  "fallback": "Uncategorized",
+  "rules": [
+    {
+      "category": "Fuel",
+      "match": ["SPBU", "PERTAMINI", "PERTASHOP"]
+    },
+    {
+      "category": "Internet",
+      "match": ["PAYMENT PEDIA"]
+    },
+    {
+      "category": "Bills & Telco",
+      "match": ["TELKOMSEL", "TELEKOM", "INDOSAT", "GRAPARI", "PBB", "BAPENDA", "PAJAK", "PLN"]
+    },
+    {
+      "category": "Health",
+      "match": ["HERMINA", "APOTEK", "KLINIK", "WATSONS"]
+    },
+    {
+      "category": "Personal Care",
+      "match": ["BARBER", "CUKURMEN", "MENS CORNER"]
+    },
+    {
+      "category": "Donations & Religion",
+      "match": ["MASJID", "AYOKITAPEDULI"]
+    },
+    {
+      "category": "Digital & Subscriptions",
+      "match": ["OPENCODE"]
+    },
+    {
+      "category": "Food & Drinks",
+      "match": [
+        "SOTO", "BAKSO", "BURJO", "WIZZMIE", "WIZMIE", "UDON", "MIE AYAM", "MIE AGAM", "PENTOL",
+        "NASI", "AYAM", "SATE", "SAMBEL", "PECEL", "LELE", "KANGKUNG", "LONTONG", "BUBUR", "KETOPRAK",
+        "GADO", "TEMPE", "TAHU", "KUPAT", "RISOL", "CIMOL", "CIRENG", "GORENGAN", "SEMPOL", "LOEMPIA",
+        "SIOMAY", "BATAGOR", "GUDEG", "LIWET", "LODEH", "DADAR", "SERABI", "PUKIS", "ONDE",
+        "DIMSUM", "SHIHLIN", "TAKOYAKI", "TAKOYAKII", "KEBAB", "KABOB", "MARTABAK", "SUSHI", "STEAK",
+        "SEAFOOD", "SHAWARMA", "CELUP", "CHICKEN", "DCREPES", "CREPES", "DONLIGHT", "DONUT", "JCO",
+        "KRISPY", "BROWNIES", "ROTI", "BAKERY", "LEGIT", "CENIL", "ALIFS", "BUNTOS", "MOMOYO", "HEROES",
+        "CHATIME", "MILKMAX", "MILKSHAKE", "ICE CREAM", "LUUCA", "KOPI", "COFFEE", "CAFE", "RESTO",
+        "RESTORAN", "MAKAN", "WAROENG", "WARUNG", "WARMINDO", "KEDAI", "WEDANG", "TEH ", "TEAPOINT",
+        "ES DURIAN", "SUNFRESH", "KOKARMINA", "GUBUG", "OH SOME", "DUM DUM", "MONTATO", "SOOMA",
+        "GRAB FOOD", "RM PADANG", "RM APS", "R MAKAN", "RM H", "GERAI", "ONDE",
+        "SHAKILA", "SUMBER TENTREM", "GURAU", "WR. ", "LAMONGAN", "BAKWAN", "SEDAP MALAM"
+      ]
+    },
+    {
+      "category": "Transport",
+      "match": ["ACCESS BY KAI", "KA - PWT", "KA-PWT", "STASIUN", "GRAB TRANSPORT", "GREEN NITROGEN", "BERKAH AUTO"]
+    },
+    {
+      "category": "Groceries",
+      "match": [
+        "SUPERINDO", "INDOMARET", "ALFAMIDI", "ALFAMART", "ALGO ", "RITA PASAR", "RITA SUPERMALL",
+        "RITA MALL", "SBC PURWOKERTO FOODSTORE", "TOKO DAGING", "HANNA MEAT", "KOKI FROZEN",
+        "TOKO SEMBAKO", "KELONTONG", "SNACK", "FARMERS MARKET"
+      ]
+    },
+    {
+      "category": "Shopping",
+      "match": [
+        "SHOPEE", "MINISO", "MUMUSO", "MITRA 10", "MR DIY", "BABY SHOP", "HIJAB", "HOUSEWARES",
+        "TOKO NAZA", "TOKO BANGUNAN", "TOKO LISTRIK", "TANAMAN", "BITESHIP"
+      ]
+    }
+  ]
+}
