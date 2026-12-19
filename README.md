@@ -2,6 +2,9 @@
 
 A small web app to track money flow from a PostgreSQL `transactions` table. It shows spending over time, by category, and by merchant, with filters, search, and interactive charts. Categories are assigned from merchant names using rules in a JSON file, without AI.
 
+## Demo
+- https://www.instagram.com/reel/DhIANl_hSvw
+
 ## Features
 
 - **PIN login** (set in `.env`)
