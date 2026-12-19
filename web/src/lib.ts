@@ -125,7 +125,24 @@ export function formatDateTime(date: string): string {
   return `${day} · ${date.slice(11, 16)}`;
 }
 
+let amountsHidden = localStorage.getItem('mv_hide_amounts') === '1';
+
+export function getAmountsHidden(): boolean {
+  return amountsHidden;
+}
+
+export function setAmountsHidden(hidden: boolean): void {
+  amountsHidden = hidden;
+  localStorage.setItem('mv_hide_amounts', hidden ? '1' : '0');
+}
+
+export function formatCompact(v: number): string {
+  if (amountsHidden) return '•••';
+  return v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : (v / 1e3).toFixed(0) + 'k';
+}
+
 export function formatMoney(amount: number, currency: string): string {
+  if (amountsHidden) return `${currency === 'USD' ? '$' : 'Rp'} ••••••`;
   return new Intl.NumberFormat(currency === 'USD' ? 'en-US' : 'id-ID', {
     style: 'currency',
     currency,

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Area, Bar, BarChart, Brush, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Transaction } from '../../../shared/types.js';
-import { formatMoney, tooltipStyle } from '../lib.js';
+import { formatCompact, formatMoney, tooltipStyle } from '../lib.js';
 import { BAR_COLOR, useResolvedTheme } from '../theme.js';
 import { analyzeTime, DAY_NAMES, toMs, weekdayIndex, type DayPoint } from '../timeStats.js';
 import TransactionModal from './TransactionModal.js';
@@ -94,7 +94,7 @@ function DailyTrend({ days, transactions }: DailyTrendProps) {
           <ComposedChart data={days} onClick={onChartClick}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="date" tickFormatter={(d: string) => d.slice(5)} minTickGap={24} />
-            <YAxis tickFormatter={(v: number) => (v / 1e3).toFixed(0) + 'k'} />
+            <YAxis tickFormatter={(v: number) => formatCompact(v)} />
             <Tooltip
               labelFormatter={(d) => formatDay(String(d))}
               formatter={(v) => formatMoney(Number(v), 'IDR')}
@@ -175,7 +175,7 @@ export default function TimeAnalysis({ transactions }: TimeAnalysisProps) {
             <BarChart data={weekdays}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="day" />
-              <YAxis tickFormatter={(v: number) => (v / 1e3).toFixed(0) + 'k'} />
+              <YAxis tickFormatter={(v: number) => formatCompact(v)} />
               <Tooltip
                 formatter={(v) => formatMoney(Number(v), 'IDR')}
                 contentStyle={tooltipStyle}

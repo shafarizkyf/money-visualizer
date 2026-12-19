@@ -6,7 +6,7 @@ import Overview from './components/Overview.js';
 import Transactions from './components/Transactions.js';
 import Review from './components/Review.js';
 import ThemeSelect from './components/ThemeSelect.js';
-import { EMPTY_FILTERS, filterTransactions } from './lib.js';
+import { EMPTY_FILTERS, filterTransactions, getAmountsHidden, setAmountsHidden } from './lib.js';
 
 type Tab = 'overview' | 'transactions' | 'review';
 
@@ -22,6 +22,13 @@ export default function App() {
   const [error, setError] = useState('');
   const [tab, setTab] = useState<Tab>('overview');
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [hideAmounts, setHideAmounts] = useState(getAmountsHidden);
+
+  function toggleAmounts() {
+    const next = !hideAmounts;
+    setAmountsHidden(next);
+    setHideAmounts(next);
+  }
 
   function logout() {
     localStorage.removeItem('mv_token');
@@ -83,6 +90,9 @@ export default function App() {
       <header>
         <h1>Money Visualizer</h1>
         <div className="header-actions">
+          <button type="button" className="ghost" onClick={toggleAmounts} aria-pressed={hideAmounts}>
+            {hideAmounts ? 'Show amounts' : 'Hide amounts'}
+          </button>
           <ThemeSelect />
           <button type="button" className="ghost" onClick={logout}>Log out</button>
         </div>

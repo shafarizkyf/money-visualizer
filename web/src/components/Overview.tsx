@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bar, CartesianGrid, Cell, ComposedChart, Legend, LabelList, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Filters, Transaction } from '../../../shared/types.js';
-import { formatMoney, nextSort, sortRows, tooltipStyle, type TableSort } from '../lib.js';
+import { formatCompact, formatMoney, nextSort, sortRows, tooltipStyle, type TableSort } from '../lib.js';
 import MerchantDetail from './MerchantDetail.js';
 import SortTh from './SortTh.js';
 import TimeAnalysis from './TimeAnalysis.js';
@@ -32,10 +32,6 @@ function sumBy(list: Transaction[], keyFn: (t: Transaction) => string): Total[] 
 function monthLabel(month: string): string {
   const [year, mon] = month.split('-').map(Number);
   return new Date(year, mon - 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
-}
-
-function compactIdr(v: number): string {
-  return v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : (v / 1e3).toFixed(0) + 'k';
 }
 
 type OverviewProps = {
@@ -132,7 +128,7 @@ export default function Overview({ transactions, filters, setFilters }: Overview
             <ComposedChart data={stacked}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="month" />
-              <YAxis tickFormatter={(v: number) => (v / 1e6).toFixed(1) + 'M'} />
+              <YAxis tickFormatter={(v: number) => formatCompact(v)} />
               <Tooltip
                 shared={false}
                 formatter={(v, name) => [formatMoney(Number(v), 'IDR'), String(name)]}
@@ -153,7 +149,7 @@ export default function Overview({ transactions, filters, setFilters }: Overview
                 />
               ))}
               <Line dataKey="total" stroke="none" dot={false} activeDot={false} legendType="none" isAnimationActive={false}>
-                <LabelList dataKey="total" position="top" formatter={(v: unknown) => compactIdr(Number(v))} style={{ fill: 'var(--text)', fontSize: 11 }} />
+                <LabelList dataKey="total" position="top" formatter={(v: unknown) => formatCompact(Number(v))} style={{ fill: 'var(--text)', fontSize: 11 }} />
               </Line>
             </ComposedChart>
           </ResponsiveContainer>
