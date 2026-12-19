@@ -14,6 +14,15 @@ const COLUMNS: Column[] = [
   { key: 'amount', label: 'Amount', num: true },
 ];
 
+const SORT_OPTIONS: { value: string; label: string }[] = [
+  { value: 'date:desc', label: 'Newest first' },
+  { value: 'date:asc', label: 'Oldest first' },
+  { value: 'amount:desc', label: 'Amount: high to low' },
+  { value: 'amount:asc', label: 'Amount: low to high' },
+  { value: 'merchant:asc', label: 'Merchant A–Z' },
+  { value: 'category:asc', label: 'Category A–Z' },
+];
+
 type SortState = { key: SortKey; dir: SortDir };
 
 type TransactionsProps = {
@@ -38,6 +47,12 @@ export default function Transactions({ transactions }: TransactionsProps) {
     );
   }
 
+  function chooseSort(value: string) {
+    const [key, dir] = value.split(':') as [SortKey, SortDir];
+    setPage(0);
+    setSort({ key, dir });
+  }
+
   function exportCsv() {
     const header = ['date', 'reference_id', 'merchant', 'recipient', 'category', 'account', 'currency', 'amount'];
     const escape = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
@@ -57,9 +72,22 @@ export default function Transactions({ transactions }: TransactionsProps) {
     <section className="panel">
       <div className="table-head">
         <h2>{sorted.length} transactions</h2>
-        <button type="button" onClick={exportCsv} disabled={!sorted.length}>Export CSV</button>
+        <div className="table-actions">
+          <select
+            className="sort-select"
+            aria-label="Sort transactions"
+            value={`${sort.key}:${sort.dir}`}
+            onChange={(e) => chooseSort(e.target.value)}
+          >
+            {SORT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+          <button type="button" onClick={exportCsv} disabled={!sorted.length}>Export CSV</button>
+        </div>
       </div>
-      <table>
+
+      <table className="tx-table">
         <thead>
           <tr>
             {COLUMNS.map((c) => (
@@ -85,6 +113,24 @@ export default function Transactions({ transactions }: TransactionsProps) {
           )}
         </tbody>
       </table>
+
+      <ul className="tx-cards">
+        {rows.map((t) => (
+          <li key={t.id} className="tx-card">
+            <div className="tx-top">
+              <span className="tx-merchant">{t.merchant}</span>
+              <span className="tx-amount">{formatMoney(t.amount, t.currency)}</span>
+            </div>
+            <div className="tx-meta">{formatDateTime(t.date)}</div>
+            <div className="tx-bottom">
+              <span className="tag">{t.category}</span>
+              <span className="tx-meta">{t.account}</span>
+            </div>
+          </li>
+        ))}
+        {!rows.length && <li className="empty">No transactions match these filters.</li>}
+      </ul>
+
       <div className="pager">
         <button type="button" disabled={current === 0} onClick={() => setPage(current - 1)}>Previous</button>
         <span>Page {current + 1} of {pageCount}</span>
