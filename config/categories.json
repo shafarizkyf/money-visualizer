@@ -28,7 +28,11 @@
     },
     {
       "category": "Digital & Subscriptions",
-      "match": ["OPENCODE", "MAYAR"]
+      "match": ["OPENCODE", "MAYAR", "NETFLIX", "GOOGLE"]
+    },
+    {
+      "category": "Insurance",
+      "match": ["ALLIANZ"]
     },
     {
       "category": "Food & Drinks",
