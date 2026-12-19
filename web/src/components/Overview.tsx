@@ -5,7 +5,9 @@ import { formatMoney, nextSort, sortRows, tooltipStyle, type TableSort } from '.
 import MerchantDetail from './MerchantDetail.js';
 import SortTh from './SortTh.js';
 import TimeAnalysis from './TimeAnalysis.js';
+import Transactions from './Transactions.js';
 
+type Total = { key: string; total: number; count: number };
 type MerchantKey = 'merchant' | 'visits' | 'total';
 
 const MERCHANT_GETTERS: Record<MerchantKey, (m: Total) => string | number> = {
@@ -13,8 +15,6 @@ const MERCHANT_GETTERS: Record<MerchantKey, (m: Total) => string | number> = {
   visits: (m) => m.count,
   total: (m) => m.total,
 };
-
-type Total = { key: string; total: number; count: number };
 
 const COLORS = ['#60a5fa', '#34d399', '#fbbf24', '#f87171', '#a78bfa', '#f472b6', '#22d3ee', '#fb923c', '#a3e635', '#e879f9', '#2dd4bf', '#facc15'];
 
@@ -30,12 +30,6 @@ function sumBy(list: Transaction[], keyFn: (t: Transaction) => string): Total[] 
   return [...map.values()].sort((a, b) => b.total - a.total);
 }
 
-function monthRange(month: string): { from: string; to: string } {
-  const [year, mon] = month.split('-').map(Number);
-  const lastDay = new Date(year, mon, 0).getDate();
-  return { from: `${month}-01`, to: `${month}-${String(lastDay).padStart(2, '0')}` };
-}
-
 function monthLabel(month: string): string {
   const [year, mon] = month.split('-').map(Number);
   return new Date(year, mon - 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
@@ -49,6 +43,7 @@ type OverviewProps = {
 
 export default function Overview({ transactions, filters, setFilters }: OverviewProps) {
   const [selectedMerchant, setSelectedMerchant] = useState<string | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const [merchantSort, setMerchantSort] = useState<TableSort<MerchantKey>>({ key: 'total', dir: 'desc' });
 
   const idr = transactions.filter((t) => t.currency === 'IDR');
@@ -65,16 +60,13 @@ export default function Overview({ transactions, filters, setFilters }: Overview
   const sortMerchantsBy = (key: MerchantKey, firstDir: 'asc' | 'desc') => () =>
     setMerchantSort((s) => nextSort(s, key, firstDir));
 
-  const selectedMonth =
-    filters.from && filters.to && filters.from.slice(0, 7) === filters.to.slice(0, 7) ? filters.from.slice(0, 7) : null;
   const selectedCategory = filters.category !== 'all' ? filters.category : null;
+  const monthTransactions = selectedMonth
+    ? transactions.filter((t) => t.date.slice(0, 7) === selectedMonth)
+    : [];
 
   function toggleMonth(month: string) {
-    if (selectedMonth === month) {
-      setFilters({ ...filters, preset: 'all', from: '', to: '' });
-    } else {
-      setFilters({ ...filters, preset: 'custom', ...monthRange(month) });
-    }
+    setSelectedMonth((current) => (current === month ? null : month));
   }
 
   function toggleCategory(category: string) {
@@ -82,10 +74,14 @@ export default function Overview({ transactions, filters, setFilters }: Overview
   }
 
   function clearChartSelection() {
-    setFilters({ ...filters, preset: 'all', from: '', to: '', category: 'all' });
+    setSelectedMonth(null);
+    setFilters({ ...filters, category: 'all' });
   }
 
-  const selectionParts = [selectedMonth && monthLabel(selectedMonth), selectedCategory].filter(Boolean);
+  const statusParts = [
+    selectedMonth && `Transactions for ${monthLabel(selectedMonth)}`,
+    selectedCategory && `Category: ${selectedCategory}`,
+  ].filter(Boolean);
 
   return (
     <>
@@ -97,13 +93,13 @@ export default function Overview({ transactions, filters, setFilters }: Overview
       </div>
 
       <div className="chart-bar">
-        {selectionParts.length > 0 ? (
+        {statusParts.length > 0 ? (
           <>
-            <span>Filtered by {selectionParts.join(' · ')}</span>
+            <span>{statusParts.join(' · ')}</span>
             <button type="button" className="ghost" onClick={clearChartSelection}>Clear</button>
           </>
         ) : (
-          <span className="hint">Click a month bar or a category slice to filter. Click again to clear.</span>
+          <span className="hint">Click a month bar to see its transactions. Click a category slice to filter by it.</span>
         )}
       </div>
 
@@ -158,6 +154,13 @@ export default function Overview({ transactions, filters, setFilters }: Overview
           </ResponsiveContainer>
         </section>
       </div>
+
+      {selectedMonth && (
+        <>
+          <h2 className="section-title">Transactions in {monthLabel(selectedMonth)}</h2>
+          <Transactions transactions={monthTransactions} />
+        </>
+      )}
 
       <TimeAnalysis transactions={idr} />
 
