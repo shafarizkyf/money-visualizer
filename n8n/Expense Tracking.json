@@ -1,0 +1,557 @@
+{
+  "name": "Expense Tracking",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        64
+      ],
+      "id": "a92da887-0cd3-45d0-9a96-07abb49672bf",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "amount": 0.5
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        64
+      ],
+      "id": "f92d8662-5629-4ba6-a4b2-4038f5c455ba",
+      "name": "Wait",
+      "webhookId": "446dff17-658e-4e96-b766-359818424687"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.id }}",
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        784,
+        80
+      ],
+      "id": "1faf67d1-d95b-44b8-b921-4730cf03002d",
+      "name": "Detail Message",
+      "webhookId": "9d0e10c7-c937-40d3-9839-6d0add514819",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YsFFdsdH5OqFvIIY",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "transactions",
+          "mode": "list",
+          "cachedResultName": "transactions"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "amount": "={{ $json.amount }}",
+            "reference_id": "={{ $json.referenceId }}",
+            "transaction_at": "={{ $json.dateTime }}",
+            "currency": "={{ $json.currency }}",
+            "recipient": "={{ $json.recipient }}",
+            "source_of_funds": "={{ $json.sourceOfFunds }}",
+            "transaction_type": "={{ $json.transactionType }}"
+          },
+          "matchingColumns": [
+            "reference_id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reference_id",
+              "displayName": "reference_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "transaction_at",
+              "displayName": "transaction_at",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "recipient",
+              "displayName": "recipient",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source_of_funds",
+              "displayName": "source_of_funds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "transaction_type",
+              "displayName": "transaction_type",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1552,
+        64
+      ],
+      "id": "bf6601c8-752e-4980-a4ac-9b5021cc3a34",
+      "name": "Insert or update transaction",
+      "credentials": {
+        "postgres": {
+          "id": "uKgyIud0X1JKkGkQ",
+          "name": "Postgres efitisa-house"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ffc8161a-1ee7-4fd7-8dfe-5770abc870e8",
+              "leftValue": "={{ $json.dateTime }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b5a8c1f9-eec4-4772-8cdf-fbbc89dbf1fb",
+              "leftValue": "={{ $json.amount }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "2fbae69c-563c-4f53-8a21-2caea3c9448f",
+              "leftValue": "={{ $json.currency }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "74b482de-58bb-4801-8157-847c4c261b72",
+              "leftValue": "={{ $json.transactionType }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "fb22a593-241b-409e-892d-efb78713df12",
+              "leftValue": "={{ $json.referenceId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1232,
+        80
+      ],
+      "id": "6ac0d84c-7988-4a94-ab7f-b5e70c1d1592",
+      "name": "If: not empty"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "q": "from:wondr@bni.co.id subject:Transaction",
+          "receivedAfter": "={{ $now.format('yyyy') + '-01-01' }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        -64
+      ],
+      "id": "039c44ee-ae8b-49a6-a8cc-45bf646d5315",
+      "name": "Search BNI Transaction",
+      "webhookId": "bd3588e4-32cf-46b5-a1ed-b94c32cb3bb9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YsFFdsdH5OqFvIIY",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "q": "from:jenius_noreply@smbci.com subject:Transaction Notification",
+          "receivedAfter": "={{ $now.format('yyyy') + '-01-01' }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        192
+      ],
+      "id": "6c0e3a2b-d2ca-41e3-ad54-6c1450c00389",
+      "name": "Search Jenius Transaction",
+      "webhookId": "bd3588e4-32cf-46b5-a1ed-b94c32cb3bb9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YsFFdsdH5OqFvIIY",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        512,
+        0
+      ],
+      "id": "a78bba5d-0957-40a8-94c1-5bf752a94821",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "function parseBniReceipt(html) {\n  const clean = (s) => s.replace(/<[^>]+>/g, \"\").replace(/\\s+/g, \" \").trim();\n\n  // Value in the cell right after a label, e.g. <td>Date</td><td>19 Dec 2026</td>\n  const getCell = (label) => {\n    const m = html.match(new RegExp(`>\\\\s*${label}\\\\s*</td>\\\\s*<td[^>]*>([\\\\s\\\\S]*?)</td>`, \"i\"));\n    return m ? clean(m[1]) : null;\n  };\n\n  // All cell texts under a bold heading, e.g. \"Recipient\" or \"Source of funds\"\n  const getBlock = (label) => {\n    const start = html.search(new RegExp(`<b>\\\\s*${label}\\\\s*</b>`, \"i\"));\n    if (start < 0) return [];\n    const block = html.slice(start, html.indexOf(\"</table>\", start));\n    return [...block.matchAll(/<td[^>]*>([\\s\\S]*?)<\\/td>/gi)]\n      .map((m) => clean(m[1]))\n      .filter(Boolean);\n  };\n\n  return {\n    recipient: getBlock(\"Recipient\").join(\", \"),\n    date: getCell(\"Date\"),\n    time: getCell(\"Time\"),\n    amount: getCell(\"Amount\"),\n    transactionType: getCell(\"Transaction type\"),\n    referenceId: getCell(\"Reference ID\"),\n    sourceOfFunds: getBlock(\"Source of funds\").join(\", \"),\n  };\n}\n\nfunction parseJeniusText(text) {\n  const get = (re) => {\n    const m = text.match(re);\n    return m ? m[1].trim() : null;\n  };\n\n  return {\n    recipient: get(/^Merchant:\\s*(.+)$/m),\n    date: get(/^Transaction date & time:\\s*(\\d{1,2}\\s+[A-Za-z]{3}\\s+\\d{4})/m),\n    time: get(/^Transaction date & time:.*?(\\d{1,2}:\\d{2}:\\d{2}\\s*[A-Za-z]*)/m),\n    amount: get(/^Total:\\s*(.+)$/m),\n    transactionType: \"Credit Card\",\n    referenceId: null,\n    sourceOfFunds: get(/^Card number:\\s*(.+)$/m),\n  };\n}\n\nconst MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,\n                 jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };\n\nconst CURRENCY_EXPONENT = { IDR: 0, USD: 2 };\n\n// \"19 Dec 2026\" -> \"2026-12-19\"\nfunction normalizeDate(text) {\n  const m = text?.match(/^(\\d{1,2})\\s+([A-Za-z]{3})\\s+(\\d{4})$/);\n  if (!m) return null;\n  const month = MONTHS[m[2].toLowerCase()];\n  if (!month) return null;\n  return `${m[3]}-${String(month).padStart(2, \"0\")}-${m[1].padStart(2, \"0\")}`;\n}\n\n// \"07:17:30 WIB\" -> \"07:17:30\"\nfunction normalizeTime(text) {\n  const m = text?.match(/(\\d{1,2}):(\\d{2})(?::(\\d{2}))?/);\n  if (!m) return null;\n  return `${m[1].padStart(2, \"0\")}:${m[2]}:${m[3] ?? \"00\"}`;\n}\n\n// (\"19 Dec 2026\", \"07:17:30 WIB\") -> \"2026-12-19 07:17:30\"\nfunction normalizeDateTime(date, time) {\n  const d = normalizeDate(date);\n  const t = normalizeTime(time);\n  return d && t ? `${d} ${t}` : null;\n}\n\n// \"Rp44.000\" -> 44000 (Indonesian format: \".\" is thousands, \",\" starts decimals)\nfunction normalizeAmount(text) {\n  const currency = normalizeCurrency(text);\n  const m = text?.match(/\\d[\\d.,]*/);\n  if (!m || !currency) return null;\n\n  const exponent = CURRENCY_EXPONENT[currency] ?? 0;\n  const frac = m[0].match(/[.,](\\d{2})$/);\n  const whole = frac ? m[0].slice(0, frac.index) : m[0];\n  const major = parseInt(whole.replace(/\\D/g, \"\"), 10);\n  const minor = frac ? parseInt(frac[1], 10) : 0;\n\n  return major * 10 ** exponent + (exponent > 0 ? minor : 0);\n}\n\n// \"Rp44.000\" -> \"IDR\"\nfunction normalizeCurrency(text) {\n  if (!text) return null;\n  if (/Rp|IDR/i.test(text)) return \"IDR\";\n  if (/\\$|USD/i.test(text)) return \"USD\";\n  return null;\n}\n\nfunction normalizeReceipt(data) {\n  const dateTime = normalizeDateTime(data.date, data.time);\n  return {\n    dateTime,\n    amount: normalizeAmount(data.amount),\n    currency: normalizeCurrency(data.amount),\n    recipient: data.recipient,\n    transactionType: data.transactionType,\n    referenceId: data.referenceId ?? dateTime?.replace(/[-: ]/g, \"\"),\n    sourceOfFunds: data.sourceOfFunds,\n  };\n}\n\n\nlet receipt;\nif ($input.first().json.from.value[0].name === 'Jenius') {\n  receipt = parseJeniusText($input.first().json.text);\n} else {\n  receipt = parseBniReceipt($input.first().json.html);\n}\n\nreturn normalizeReceipt(receipt);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        80
+      ],
+      "id": "8f48d527-cc10-4fcc-9931-bbf8963964d5",
+      "name": "Parse Receipt"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        512
+      ],
+      "id": "df4c6c44-0255-4dec-a53f-f3b498d02321",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YsFFdsdH5OqFvIIY",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0d791d76-7c0b-4102-8b1f-f7cfdc92c6d3",
+              "leftValue": "={{ $json.From.toLowerCase() }}",
+              "rightValue": "wondr@bni.co.id",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "d661ddf8-d03e-48c0-acba-9c7e683a375f",
+              "leftValue": "={{ $json.From.toLowerCase() }}",
+              "rightValue": "jenius_noreply@smbci.com",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        160,
+        512
+      ],
+      "id": "58f2ec3d-4555-4119-8b00-e40d125df58d",
+      "name": "Allowed emails"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Search Jenius Transaction",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search BNI Transaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detail Message": {
+      "main": [
+        [
+          {
+            "node": "Parse Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert or update transaction": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: not empty": {
+      "main": [
+        [
+          {
+            "node": "Insert or update transaction",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search BNI Transaction": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Jenius Transaction": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Detail Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Receipt": {
+      "main": [
+        [
+          {
+            "node": "If: not empty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Allowed emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Allowed emails": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "09b4884a-4c2b-429b-b812-6e3ad5debb57",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1c4856a6ea0e2289038f7e0e856ffce0689ecdd4382b96ba761f84e0e265854f"
+  },
+  "nodeGroups": [],
+  "id": "PoGblPLJNTIcc54V",
+  "tags": []
+}
