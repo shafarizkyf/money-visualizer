@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Transaction } from '../../../shared/types.js';
-import { formatMoney, sortTransactions, type SortDir, type SortKey } from '../lib.js';
+import { formatDateTime, formatMoney, sortTransactions, type SortDir, type SortKey } from '../lib.js';
 
 const PAGE_SIZE = 25;
 
@@ -73,7 +73,7 @@ export default function Transactions({ transactions }: TransactionsProps) {
         <tbody>
           {rows.map((t) => (
             <tr key={t.id} title={`${t.recipient}\nRef ${t.referenceId}`}>
-              <td>{t.date.replace('T', ' ').slice(0, 16)}</td>
+              <td>{formatDateTime(t.date)}</td>
               <td>{t.merchant}</td>
               <td><span className="tag">{t.category}</span></td>
               <td>{t.account}</td>

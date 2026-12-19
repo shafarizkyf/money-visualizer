@@ -119,6 +119,12 @@ export function sortRows<T, K extends string>(
   });
 }
 
+export function formatDateTime(date: string): string {
+  const [y, m, d] = date.slice(0, 10).split('-').map(Number);
+  const day = new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  return `${day} · ${date.slice(11, 16)}`;
+}
+
 export function formatMoney(amount: number, currency: string): string {
   return new Intl.NumberFormat(currency === 'USD' ? 'en-US' : 'id-ID', {
     style: 'currency',

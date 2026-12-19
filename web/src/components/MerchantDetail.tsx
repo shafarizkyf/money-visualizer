@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Transaction } from '../../../shared/types.js';
-import { formatMoney } from '../lib.js';
+import { formatDateTime, formatMoney } from '../lib.js';
 
 type MerchantDetailProps = {
   merchant: string;
@@ -32,7 +32,7 @@ export default function MerchantDetail({ merchant, transactions, onClose }: Merc
           <tbody>
             {rows.map((t) => (
               <tr key={t.id}>
-                <td>{t.date.replace('T', ' ').slice(0, 16)}</td>
+                <td>{formatDateTime(t.date)}</td>
                 <td>{t.account}</td>
                 <td><span className="tag">{t.category}</span></td>
                 <td className="muted">{t.referenceId}</td>
