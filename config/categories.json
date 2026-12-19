@@ -12,7 +12,7 @@
     },
     {
       "category": "Bills & Telco",
-      "match": ["TELKOMSEL", "TELEKOM", "INDOSAT", "GRAPARI", "PBB", "BAPENDA", "PAJAK", "PLN"]
+      "match": ["TELKOMSEL", "TELEKOM", "INDOSAT", "GRAPARI", "PBB", "BAPENDA", "PAJAK", "PLN", "LOKET UTAMA", "BRILINK", "IOH,"]
     },
     {
       "category": "Health",
@@ -28,7 +28,7 @@
     },
     {
       "category": "Digital & Subscriptions",
-      "match": ["OPENCODE"]
+      "match": ["OPENCODE", "MAYAR"]
     },
     {
       "category": "Food & Drinks",
@@ -44,7 +44,9 @@
         "RESTORAN", "MAKAN", "WAROENG", "WARUNG", "WARMINDO", "KEDAI", "WEDANG", "TEH ", "TEAPOINT",
         "ES DURIAN", "SUNFRESH", "KOKARMINA", "GUBUG", "OH SOME", "DUM DUM", "MONTATO", "SOOMA",
         "GRAB FOOD", "RM PADANG", "RM APS", "R MAKAN", "RM H", "GERAI", "ONDE",
-        "SHAKILA", "SUMBER TENTREM", "GURAU", "WR. ", "LAMONGAN", "BAKWAN", "SEDAP MALAM"
+        "SHAKILA", "SUMBER TENTREM", "GURAU", "WR. ", "LAMONGAN", "BAKWAN", "SEDAP MALAM",
+        "SOLARIA", "SALAM RINDU", "TITIK DESA", "MASAKAN PADANG", "MCD ", "REDDOG",
+        "SSB CAB", "PUTRA SAUDARA", "WM SA 2", "SAE NIKI"
       ]
     },
     {
@@ -56,14 +58,14 @@
       "match": [
         "SUPERINDO", "INDOMARET", "ALFAMIDI", "ALFAMART", "ALGO ", "RITA PASAR", "RITA SUPERMALL",
         "RITA MALL", "SBC PURWOKERTO FOODSTORE", "TOKO DAGING", "HANNA MEAT", "KOKI FROZEN",
-        "TOKO SEMBAKO", "KELONTONG", "SNACK", "FARMERS MARKET"
+        "TOKO SEMBAKO", "KELONTONG", "SNACK", "FARMERS MARKET", "IDM TBOC", "P N D AROMA"
       ]
     },
     {
       "category": "Shopping",
       "match": [
         "SHOPEE", "MINISO", "MUMUSO", "MITRA 10", "MR DIY", "BABY SHOP", "HIJAB", "HOUSEWARES",
-        "TOKO NAZA", "TOKO BANGUNAN", "TOKO LISTRIK", "TANAMAN", "BITESHIP"
+        "TOKO NAZA", "TOKO BANGUNAN", "TOKO LISTRIK", "TANAMAN", "BITESHIP", "MAJU TANI", "A467 AZKO"
       ]
     }
   ]
