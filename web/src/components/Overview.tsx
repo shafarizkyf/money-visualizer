@@ -5,7 +5,7 @@ import { formatMoney, nextSort, sortRows, tooltipStyle, type TableSort } from '.
 import MerchantDetail from './MerchantDetail.js';
 import SortTh from './SortTh.js';
 import TimeAnalysis from './TimeAnalysis.js';
-import Transactions from './Transactions.js';
+import TransactionModal from './TransactionModal.js';
 
 type Total = { key: string; total: number; count: number };
 type MerchantKey = 'merchant' | 'visits' | 'total';
@@ -43,7 +43,7 @@ type OverviewProps = {
 
 export default function Overview({ transactions, filters, setFilters }: OverviewProps) {
   const [selectedMerchant, setSelectedMerchant] = useState<string | null>(null);
-  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
+  const [monthModal, setMonthModal] = useState<string | null>(null);
   const [merchantSort, setMerchantSort] = useState<TableSort<MerchantKey>>({ key: 'total', dir: 'desc' });
 
   const idr = transactions.filter((t) => t.currency === 'IDR');
@@ -65,12 +65,10 @@ export default function Overview({ transactions, filters, setFilters }: Overview
     setMerchantSort((s) => nextSort(s, key, firstDir));
 
   const selectedCategory = filters.category !== 'all' ? filters.category : null;
-  const monthTransactions = selectedMonth
-    ? transactions.filter((t) => t.date.slice(0, 7) === selectedMonth)
-    : [];
+  const monthTransactions = monthModal ? transactions.filter((t) => t.date.slice(0, 7) === monthModal) : [];
 
-  function toggleMonth(month: string) {
-    setSelectedMonth((current) => (current === month ? null : month));
+  function openMonth(month: string) {
+    setMonthModal(month);
   }
 
   function toggleCategory(category: string) {
@@ -78,14 +76,10 @@ export default function Overview({ transactions, filters, setFilters }: Overview
   }
 
   function clearChartSelection() {
-    setSelectedMonth(null);
     setFilters({ ...filters, category: 'all' });
   }
 
-  const statusParts = [
-    selectedMonth && `Transactions for ${monthLabel(selectedMonth)}`,
-    selectedCategory && `Category: ${selectedCategory}`,
-  ].filter(Boolean);
+  const statusParts = [selectedCategory && `Category: ${selectedCategory}`].filter(Boolean);
 
   return (
     <>
@@ -121,13 +115,10 @@ export default function Overview({ transactions, filters, setFilters }: Overview
                 name="Spent"
                 radius={[4, 4, 0, 0]}
                 onClick={(d: { payload?: { month?: string } }) => {
-                  if (d.payload?.month) toggleMonth(d.payload.month);
+                  if (d.payload?.month) openMonth(d.payload.month);
                 }}
-              >
-                {monthly.map((m) => (
-                  <Cell key={m.month} opacity={selectedMonth && selectedMonth !== m.month ? 0.35 : 1} />
-                ))}
-              </Bar>
+              />
+
             </BarChart>
           </ResponsiveContainer>
         </section>
@@ -159,11 +150,13 @@ export default function Overview({ transactions, filters, setFilters }: Overview
         </section>
       </div>
 
-      {selectedMonth && (
-        <>
-          <h2 className="section-title">Transactions in {monthLabel(selectedMonth)}</h2>
-          <Transactions transactions={monthTransactions} />
-        </>
+      {monthModal && (
+        <TransactionModal
+          title={monthLabel(monthModal)}
+          subtitle="All transactions in this month that match the current filters"
+          transactions={monthTransactions}
+          onClose={() => setMonthModal(null)}
+        />
       )}
 
       <TimeAnalysis transactions={idr} />
