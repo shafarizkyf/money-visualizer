@@ -2,6 +2,7 @@ import 'dotenv/config';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import compression from 'compression';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { loadTransactions } from './transactions.js';
 
@@ -13,6 +14,7 @@ if (!pin) throw new Error('APP_PIN is not set in .env');
 const sessions = new Set<string>();
 const app = express();
 
+app.use(compression());
 app.use(express.json());
 
 app.post('/api/login', (req: Request, res: Response) => {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Filters, TransactionsResponse } from '../../shared/types.js';
 import Login from './components/Login.js';
 import FilterBar from './components/FilterBar.js';
@@ -29,8 +29,11 @@ export default function App() {
     setToken(null);
   }
 
+  const loadedToken = useRef<string | null>(null);
+
   useEffect(() => {
-    if (!token) return;
+    if (!token || loadedToken.current === token) return;
+    loadedToken.current = token;
     setError('');
     (async () => {
       try {
