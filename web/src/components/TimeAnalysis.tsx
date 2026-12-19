@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Area, Bar, BarChart, Brush, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Transaction } from '../../../shared/types.js';
 import { formatMoney, tooltipStyle } from '../lib.js';
+import { BAR_COLOR, useResolvedTheme } from '../theme.js';
 import { analyzeTime, DAY_NAMES, toMs, weekdayIndex, type DayPoint } from '../timeStats.js';
 import TransactionModal from './TransactionModal.js';
 
@@ -124,6 +125,7 @@ function DailyTrend({ days, transactions }: DailyTrendProps) {
 
 export default function TimeAnalysis({ transactions }: TimeAnalysisProps) {
   const stats = useMemo(() => analyzeTime(transactions), [transactions]);
+  const barColor = BAR_COLOR[useResolvedTheme()];
   const [cell, setCell] = useState<{ w: number; h: number } | null>(null);
   const [weekday, setWeekday] = useState<string | null>(null);
 
@@ -176,6 +178,7 @@ export default function TimeAnalysis({ transactions }: TimeAnalysisProps) {
               <Bar
                 dataKey="avgPerDay"
                 name="Average per day"
+                fill={barColor}
                 radius={[4, 4, 0, 0]}
                 onClick={(d: { payload?: { day?: string } }) => {
                   if (d.payload?.day) setWeekday(d.payload.day);

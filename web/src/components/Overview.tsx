@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, CartesianGrid, Cell, ComposedChart, LabelList, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Filters, Transaction } from '../../../shared/types.js';
 import { formatMoney, nextSort, sortRows, tooltipStyle, type TableSort } from '../lib.js';
 import MerchantDetail from './MerchantDetail.js';
 import SortTh from './SortTh.js';
 import TimeAnalysis from './TimeAnalysis.js';
 import TransactionModal from './TransactionModal.js';
+import { PIE_PALETTES, useResolvedTheme } from '../theme.js';
 
 type Total = { key: string; total: number; count: number };
 type MerchantKey = 'merchant' | 'visits' | 'total';
@@ -15,8 +16,6 @@ const MERCHANT_GETTERS: Record<MerchantKey, (m: Total) => string | number> = {
   visits: (m) => m.count,
   total: (m) => m.total,
 };
-
-const COLORS = ['#60a5fa', '#34d399', '#fbbf24', '#f87171', '#a78bfa', '#f472b6', '#22d3ee', '#fb923c', '#a3e635', '#e879f9', '#2dd4bf', '#facc15'];
 
 function sumBy(list: Transaction[], keyFn: (t: Transaction) => string): Total[] {
   const map = new Map<string, Total>();
@@ -35,6 +34,10 @@ function monthLabel(month: string): string {
   return new Date(year, mon - 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
 }
 
+function compactIdr(v: number): string {
+  return v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : (v / 1e3).toFixed(0) + 'k';
+}
+
 type OverviewProps = {
   transactions: Transaction[];
   filters: Filters;
@@ -42,8 +45,10 @@ type OverviewProps = {
 };
 
 export default function Overview({ transactions, filters, setFilters }: OverviewProps) {
+  const theme = useResolvedTheme();
+  const palette = PIE_PALETTES[theme];
   const [selectedMerchant, setSelectedMerchant] = useState<string | null>(null);
-  const [monthModal, setMonthModal] = useState<string | null>(null);
+  const [monthModal, setMonthModal] = useState<{ month: string; category: string | null } | null>(null);
   const [merchantSort, setMerchantSort] = useState<TableSort<MerchantKey>>({ key: 'total', dir: 'desc' });
 
   const idr = transactions.filter((t) => t.currency === 'IDR');
@@ -55,9 +60,18 @@ export default function Overview({ transactions, filters, setFilters }: Overview
   const mid = Math.floor(amounts.length / 2);
   const median = amounts.length === 0 ? null : amounts.length % 2 ? amounts[mid] : (amounts[mid - 1] + amounts[mid]) / 2;
 
-  const monthly = sumBy(idr, (t) => t.date.slice(0, 7))
-    .sort((a, b) => a.key.localeCompare(b.key))
-    .map((m) => ({ month: m.key, total: m.total }));
+  const stacked = (() => {
+    const rows = new Map<string, Record<string, number | string>>();
+    for (const t of idr) {
+      const month = t.date.slice(0, 7);
+      const row = rows.get(month) ?? { month };
+      row[t.category] = Number(row[t.category] ?? 0) + t.amount;
+      row.total = Number(row.total ?? 0) + t.amount;
+      rows.set(month, row);
+    }
+    return [...rows.values()].sort((a, b) => String(a.month).localeCompare(String(b.month)));
+  })();
+  const seriesCategories = sumBy(idr, (t) => t.category).map((c) => c.key);
   const byCategory = sumBy(idr, (t) => t.category);
   const topMerchants = sumBy(idr, (t) => t.merchant).slice(0, 10);
   const sortedMerchants = sortRows(topMerchants, merchantSort, MERCHANT_GETTERS);
@@ -65,10 +79,14 @@ export default function Overview({ transactions, filters, setFilters }: Overview
     setMerchantSort((s) => nextSort(s, key, firstDir));
 
   const selectedCategory = filters.category !== 'all' ? filters.category : null;
-  const monthTransactions = monthModal ? transactions.filter((t) => t.date.slice(0, 7) === monthModal) : [];
+  const monthTransactions = monthModal
+    ? transactions.filter(
+        (t) => t.date.slice(0, 7) === monthModal.month && (!monthModal.category || t.category === monthModal.category)
+      )
+    : [];
 
-  function openMonth(month: string) {
-    setMonthModal(month);
+  function openMonth(month: string, category: string | null) {
+    setMonthModal({ month, category });
   }
 
   function toggleCategory(category: string) {
@@ -97,29 +115,40 @@ export default function Overview({ transactions, filters, setFilters }: Overview
             <button type="button" className="ghost" onClick={clearChartSelection}>Clear</button>
           </>
         ) : (
-          <span className="hint">Click a month bar to see its transactions. Click a category slice to filter by it.</span>
+          <span className="hint">Click a bar segment to see that month's transactions for the category. Click a pie slice to filter by it.</span>
         )}
       </div>
 
       <div className="charts">
         <section className="panel">
           <h2>Spending per month (IDR)</h2>
-          <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={monthly}>
+          <ResponsiveContainer width="100%" height={320}>
+            <ComposedChart data={stacked}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="month" />
               <YAxis tickFormatter={(v: number) => (v / 1e6).toFixed(1) + 'M'} />
-              <Tooltip formatter={(v) => formatMoney(Number(v), 'IDR')} contentStyle={tooltipStyle} itemStyle={{ color: 'var(--text)' }} />
-              <Bar
-                dataKey="total"
-                name="Spent"
-                radius={[4, 4, 0, 0]}
-                onClick={(d: { payload?: { month?: string } }) => {
-                  if (d.payload?.month) openMonth(d.payload.month);
-                }}
+              <Tooltip
+                shared={false}
+                formatter={(v, name) => [formatMoney(Number(v), 'IDR'), String(name)]}
+                contentStyle={tooltipStyle}
+                itemStyle={{ color: 'var(--text)' }}
               />
-
-            </BarChart>
+              {seriesCategories.map((cat, i) => (
+                <Bar
+                  key={cat}
+                  dataKey={cat}
+                  name={cat}
+                  stackId="month"
+                  fill={palette[i % palette.length]}
+                  onClick={(d: { payload?: { month?: string } }) => {
+                    if (d.payload?.month) openMonth(d.payload.month, cat);
+                  }}
+                />
+              ))}
+              <Line dataKey="total" stroke="none" dot={false} activeDot={false} legendType="none" isAnimationActive={false}>
+                <LabelList dataKey="total" position="top" formatter={(v: unknown) => compactIdr(Number(v))} style={{ fill: 'var(--text)', fontSize: 11 }} />
+              </Line>
+            </ComposedChart>
           </ResponsiveContainer>
         </section>
 
@@ -139,7 +168,7 @@ export default function Overview({ transactions, filters, setFilters }: Overview
                 {byCategory.map((entry, i) => (
                   <Cell
                     key={entry.key}
-                    fill={COLORS[i % COLORS.length]}
+                    fill={palette[i % palette.length]}
                     opacity={selectedCategory && selectedCategory !== entry.key ? 0.3 : 1}
                   />
                 ))}
@@ -152,8 +181,8 @@ export default function Overview({ transactions, filters, setFilters }: Overview
 
       {monthModal && (
         <TransactionModal
-          title={monthLabel(monthModal)}
-          subtitle="All transactions in this month that match the current filters"
+          title={monthModal.category ? `${monthLabel(monthModal.month)} · ${monthModal.category}` : monthLabel(monthModal.month)}
+          subtitle={monthModal.category ? 'Transactions in this category for the month' : 'All transactions in this month that match the current filters'}
           transactions={monthTransactions}
           onClose={() => setMonthModal(null)}
         />
