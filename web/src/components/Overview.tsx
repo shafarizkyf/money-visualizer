@@ -51,6 +51,10 @@ export default function Overview({ transactions, filters, setFilters }: Overview
   const idrTotal = idr.reduce((sum, t) => sum + t.amount, 0);
   const usdTotal = usd.reduce((sum, t) => sum + t.amount, 0);
 
+  const amounts = idr.map((t) => t.amount).sort((a, b) => a - b);
+  const mid = Math.floor(amounts.length / 2);
+  const median = amounts.length === 0 ? null : amounts.length % 2 ? amounts[mid] : (amounts[mid - 1] + amounts[mid]) / 2;
+
   const monthly = sumBy(idr, (t) => t.date.slice(0, 7))
     .sort((a, b) => a.key.localeCompare(b.key))
     .map((m) => ({ month: m.key, total: m.total }));
@@ -87,8 +91,8 @@ export default function Overview({ transactions, filters, setFilters }: Overview
     <>
       <div className="cards">
         <Card label="Total spent (IDR)" value={formatMoney(idrTotal, 'IDR')} />
-        <Card label="Transactions" value={transactions.length} />
-        <Card label="Average (IDR)" value={idr.length ? formatMoney(idrTotal / idr.length, 'IDR') : '-'} />
+        <Card label="Median per transaction (IDR)" value={median === null ? '-' : formatMoney(median, 'IDR')} />
+        <Card label="Average per transaction (IDR)" value={idr.length ? formatMoney(idrTotal / idr.length, 'IDR') : '-'} />
         <Card label="Total spent (USD)" value={usd.length ? formatMoney(usdTotal, 'USD') : '-'} />
       </div>
 
