@@ -6,7 +6,7 @@ import Overview from './components/Overview.js';
 import Transactions from './components/Transactions.js';
 import Review from './components/Review.js';
 import ThemeSelect from './components/ThemeSelect.js';
-import { EMPTY_FILTERS, filterTransactions, getAmountsHidden, setAmountsHidden } from './lib.js';
+import { defaultFilters, EMPTY_FILTERS, filterTransactions, getAmountsHidden, setAmountsHidden } from './lib.js';
 
 type Tab = 'overview' | 'transactions' | 'review';
 
@@ -21,7 +21,7 @@ export default function App() {
   const [data, setData] = useState<TransactionsResponse | null>(null);
   const [error, setError] = useState('');
   const [tab, setTab] = useState<Tab>('overview');
-  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [hideAmounts, setHideAmounts] = useState(getAmountsHidden);
 
   function toggleAmounts() {

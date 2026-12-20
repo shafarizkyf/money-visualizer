@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type ReactNode } from 'react';
 import type { Filters, Preset } from '../../../shared/types.js';
-import { EMPTY_FILTERS, PRESETS, presetRange } from '../lib.js';
+import { defaultFilters, PRESETS, presetRange } from '../lib.js';
 
 type FilterBarProps = {
   filters: Filters;
@@ -74,7 +74,7 @@ export default function FilterBar({ filters, setFilters, accounts, categories }:
           {active > 0 && <span className="badge">{active}</span>}
           <span className={open ? 'chev up' : 'chev'}>▾</span>
         </button>
-        <button type="button" className="ghost" onClick={() => setFilters(EMPTY_FILTERS)}>
+        <button type="button" className="ghost" onClick={() => setFilters(defaultFilters())}>
           Reset
         </button>
       </div>

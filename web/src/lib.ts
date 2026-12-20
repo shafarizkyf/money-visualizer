@@ -34,6 +34,10 @@ export const EMPTY_FILTERS: Filters = {
   maxAmount: '',
 };
 
+export function defaultFilters(): Filters {
+  return { ...EMPTY_FILTERS, preset: 'year', ...presetRange('year') };
+}
+
 export function presetRange(preset: Preset): { from: string; to: string } {
   const today = new Date();
   const daysAgo = (n: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - n);
