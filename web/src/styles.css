@@ -199,6 +199,9 @@ code { background: var(--hover); padding: 2px 5px; border-radius: 4px; font-size
 }
 .chip.active { color: var(--text); border-color: var(--accent); }
 .chip-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.delta-up { color: var(--danger); }
+.delta-down { color: #16a34a; }
 .card small { color: var(--muted); font-size: 12px; }
 
 .heatmap { display: flex; flex-direction: column; gap: 3px; overflow-x: auto; overflow-y: hidden; }

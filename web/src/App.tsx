@@ -4,15 +4,17 @@ import Login from './components/Login.js';
 import FilterBar from './components/FilterBar.js';
 import Overview from './components/Overview.js';
 import Transactions from './components/Transactions.js';
+import Compare from './components/Compare.js';
 import Review from './components/Review.js';
 import ThemeSelect from './components/ThemeSelect.js';
 import { defaultFilters, EMPTY_FILTERS, filterTransactions, getAmountsHidden, setAmountsHidden } from './lib.js';
 
-type Tab = 'overview' | 'transactions' | 'review';
+type Tab = 'overview' | 'transactions' | 'compare' | 'review';
 
 const TABS: { value: Tab; label: string }[] = [
   { value: 'overview', label: 'Overview' },
   { value: 'transactions', label: 'Transactions' },
+  { value: 'compare', label: 'Compare' },
   { value: 'review', label: 'Review categories' },
 ];
 
@@ -115,6 +117,7 @@ export default function App() {
 
       {tab === 'overview' && <Overview transactions={filtered} filters={filters} setFilters={setFilters} />}
       {tab === 'transactions' && <Transactions transactions={filtered} />}
+      {tab === 'compare' && <Compare transactions={data.transactions} />}
       {tab === 'review' && (
         <Review transactions={data.transactions} fallback={data.fallback} onShow={showMerchant} />
       )}
