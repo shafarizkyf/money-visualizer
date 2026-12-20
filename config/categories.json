@@ -12,27 +12,35 @@
     },
     {
       "category": "Bills & Telco",
-      "match": ["TELKOMSEL", "TELEKOM", "INDOSAT", "GRAPARI", "PBB", "BAPENDA", "PAJAK", "PLN", "LOKET UTAMA", "BRILINK", "IOH,"]
+      "match": ["TELKOMSEL", "TELEKOM", "INDOSAT", "GRAPARI", "PBB", "BAPENDA", "PAJAK", "PLN", "LOKET UTAMA", "BRILINK", "IOH,", "CREDIT CARD", "STATE REVENUE", "PERDANA"]
     },
     {
       "category": "Health",
-      "match": ["HERMINA", "APOTEK", "KLINIK", "WATSONS"]
+      "match": ["HERMINA", "APOTEK", "KLINIK", "WATSONS", "DENTAL", "PULPDENT", "HALODOC"]
     },
     {
       "category": "Personal Care",
-      "match": ["BARBER", "CUKURMEN", "MENS CORNER"]
+      "match": ["BARBER", "CUKURMEN", "MENS CORNER", "BEAUTY"]
     },
     {
       "category": "Donations & Religion",
-      "match": ["MASJID", "AYOKITAPEDULI"]
+      "match": ["MASJID", "AYOKITAPEDULI", "KITABISA", "RUANG KITA PEDULI", "DKM "]
     },
     {
       "category": "Digital & Subscriptions",
-      "match": ["OPENCODE", "MAYAR", "NETFLIX", "GOOGLE"]
+      "match": ["OPENCODE", "MAYAR", "NETFLIX", "GOOGLE", "TIKTOK", "PERPLEXITY", "RUMAHWEB"]
     },
     {
       "category": "Insurance",
-      "match": ["ALLIANZ"]
+      "match": ["ALLIANZ", "BPJS"]
+    },
+    {
+      "category": "Entertainment",
+      "match": ["CGV", "RAJAWALI CINEMA", "STEAMGAMES", "GEMOY"]
+    },
+    {
+      "category": "Education",
+      "match": ["TELKOM UNIVERSITY"]
     },
     {
       "category": "Food & Drinks",
@@ -50,26 +58,28 @@
         "GRAB FOOD", "RM PADANG", "RM APS", "R MAKAN", "RM H", "GERAI", "ONDE",
         "SHAKILA", "SUMBER TENTREM", "GURAU", "WR. ", "LAMONGAN", "BAKWAN", "SEDAP MALAM",
         "SOLARIA", "SALAM RINDU", "TITIK DESA", "MASAKAN PADANG", "MCD ", "REDDOG",
-        "SSB CAB", "PUTRA SAUDARA", "WM SA 2", "SAE NIKI"
+        "SSB CAB", "PUTRA SAUDARA", "WM SA 2", "SAE NIKI",
+        "MIXUE", "SAINT CINNAMON", "ES BRASIL", "SEBLAK", "KFC", "PARSLEY", "RM PONDOK", "RM. ABAH",
+        "LUMPIA BASAH", "RUJAK", "BAKPAU", "LUMPUR BAKAR", "TAKUMI", "MACHIA"
       ]
     },
     {
       "category": "Transport",
-      "match": ["ACCESS BY KAI", "KA - PWT", "KA-PWT", "STASIUN", "GRAB TRANSPORT", "GREEN NITROGEN", "BERKAH AUTO"]
+      "match": ["ACCESS BY KAI", "KA - PWT", "KA-PWT", "STASIUN", "GRAB TRANSPORT", "GREEN NITROGEN", "BERKAH AUTO", "BLUEBIRD", "TRAIN, KAI"]
     },
     {
       "category": "Groceries",
       "match": [
         "SUPERINDO", "INDOMARET", "ALFAMIDI", "ALFAMART", "ALGO ", "RITA PASAR", "RITA SUPERMALL",
         "RITA MALL", "SBC PURWOKERTO FOODSTORE", "TOKO DAGING", "HANNA MEAT", "KOKI FROZEN",
-        "TOKO SEMBAKO", "KELONTONG", "SNACK", "FARMERS MARKET", "IDM TBOC", "P N D AROMA"
+        "TOKO SEMBAKO", "KELONTONG", "SNACK", "FARMERS MARKET", "IDM TBOC", "P N D AROMA", "P&D AROMA", "LOKOMART", "IDM T0R0"
       ]
     },
     {
       "category": "Shopping",
       "match": [
         "SHOPEE", "MINISO", "MUMUSO", "MITRA 10", "MR DIY", "BABY SHOP", "HIJAB", "HOUSEWARES",
-        "TOKO NAZA", "TOKO BANGUNAN", "TOKO LISTRIK", "TANAMAN", "BITESHIP", "MAJU TANI", "A467 AZKO"
+        "TOKO NAZA", "TOKO BANGUNAN", "TOKO LISTRIK", "TANAMAN", "BITESHIP", "MAJU TANI", "A467 AZKO", "TOKOPEDIA"
       ]
     }
   ]
