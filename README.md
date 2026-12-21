@@ -2,6 +2,16 @@
 
 A small web app to track money flow from a PostgreSQL `transactions` table. It shows spending over time, by category, and by merchant, with filters, search, interactive charts, and period comparisons. Categories are assigned from merchant names using rules in a JSON file, without AI.
 
+## Screenshots
+
+**Overview**
+
+![Overview dashboard](showcase/overview.png)
+
+**Compare**
+
+![Compare periods](showcase/compare.png)
+
 ## Features
 
 ### Access and display
@@ -55,6 +65,7 @@ web/                     React + Vite frontend
   src/comparison.ts      Period and comparison calculations
   src/timeStats.ts       Weekday, hour, and daily calculations
 docs/improvement-plan.md Planned scaling work (pagination, server-side aggregation)
+showcase/                Screenshots used in this README
 Dockerfile               Production image
 docker-compose.yml       Runs the app in Docker
 .env.example             Template for the environment file
