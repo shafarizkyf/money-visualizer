@@ -68,8 +68,9 @@ function DailyTrend({ days, transactions }: DailyTrendProps) {
   }
 
   function onChartClick(state: unknown) {
-    const s = state as { activePayload?: { payload?: { date?: string } }[] } | null;
-    const date = s?.activePayload?.[0]?.payload?.date;
+    const s = state as { activeLabel?: unknown; activePayload?: { payload?: { date?: string } }[] } | null;
+    const label = typeof s?.activeLabel === 'string' ? s.activeLabel : undefined;
+    const date = label ?? s?.activePayload?.[0]?.payload?.date;
     if (date) setDay(date);
   }
 
@@ -87,7 +88,7 @@ function DailyTrend({ days, transactions }: DailyTrendProps) {
         </div>
       </div>
       <p className="hint">
-        {days[range.start].date} → {days[range.end].date} ({visibleSize} days) · Scroll to zoom · Drag the bar below to pan · Double-click to reset · Click a point to see its transactions
+        {days[range.start].date} → {days[range.end].date} ({visibleSize} days) · Scroll to zoom · Drag the bar below to pan · Double-click to reset · Click the graph to see that day's transactions
       </p>
       <div ref={wrapRef} onDoubleClick={resetZoom}>
         <ResponsiveContainer width="100%" height={300}>
